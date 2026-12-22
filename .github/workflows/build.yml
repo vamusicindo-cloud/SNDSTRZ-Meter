@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - run: cmake --build build --config Release --parallel
+      - shell: bash
+        run: cd build/SNDSTRZMeter_artefacts/Release/VST3 && cmake -E tar cf "$GITHUB_WORKSPACE/plugin.zip" --format=zip "SNDSTRZ Meter.vst3"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SNDSTRZ-Meter-${{ runner.os }}
+          path: plugin.zip
